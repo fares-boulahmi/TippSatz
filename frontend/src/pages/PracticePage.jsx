@@ -274,6 +274,10 @@ export default function PracticePage() {
             </h1>
           </div>
         )}
+        <h1 className="font-headline text-3xl mt-1">
+          <a className="text-primary underline">{collection.title} :</a>
+          {set.title || `Set ${set.position}`}
+        </h1>
         <div className="flex items-center gap-2">
           <span className="badge badge-ghost">
             Set {set.position}/{collection.setsCount}
