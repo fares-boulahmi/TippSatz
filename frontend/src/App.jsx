@@ -8,6 +8,7 @@ import CreateSetPage from "./pages/CreateSetPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import PracticePage from "./pages/PracticePage.jsx";
+import UpdateSetPage from "./pages/UpdateSetPage.jsx";
 
 function Layout() {
   return (
@@ -55,6 +56,14 @@ export default function App() {
           element={
             <ProtectedRouteAdmin>
               <CreateSetPage />
+            </ProtectedRouteAdmin>
+          }
+        />
+        <Route
+          path="set/edit/:id"
+          element={
+            <ProtectedRouteAdmin>
+              <UpdateSetPage />
             </ProtectedRouteAdmin>
           }
         />

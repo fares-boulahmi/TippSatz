@@ -37,7 +37,7 @@ export default function CreateSetPage() {
     setSaving(true);
     setError("");
     try {
-      await api.post(`/collections/${id}/sets`, {
+      await api.post(`/sets/${id}/sets`, {
         title,
         words: pairs,
         sentences,
@@ -107,7 +107,7 @@ export default function CreateSetPage() {
           <div className="text-xs flex flex-wrap gap-x-4">
             <span className="font-semibold">{pairs.length} words</span>
             <span className="text-base-content/60">
-              = {Math.ceil(pairs.length / 15)} sessions of 15
+              = {Math.ceil(pairs.length / 15) * 2} sessions of 15
             </span>
             {badLines.length > 0 && (
               <span className="text-error">
@@ -133,7 +133,7 @@ export default function CreateSetPage() {
           <div className="text-xs flex flex-wrap gap-x-4">
             <span className="font-semibold">{sentences.length} sentences</span>
             <span className="text-base-content/60">
-              = {Math.ceil(sentences.length / 3)} sessions of 3
+              = {Math.ceil(sentences.length / 3) * 2} sessions of 3
             </span>
           </div>
         </Field>

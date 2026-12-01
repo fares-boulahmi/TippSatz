@@ -92,6 +92,7 @@ export default function CollectionPage() {
                     {s.wordsCount} words · {s.sentencesCount} sentences
                   </div>
                 </div>
+
                 <div className="flex gap-2 flex-wrap justify-end">
                   {s._id === c.firstSet && (
                     <span className="badge badge-ghost">first</span>
@@ -108,6 +109,13 @@ export default function CollectionPage() {
                     <span className="badge badge-success badge-soft">done</span>
                   )}
                 </div>
+                <Link
+                  to={`/set/edit/${s._id}`}
+                  className="btn btn-ghost btn-sm btn-square"
+                  aria-label={`Edit ${s.title || `Set ${s.position}`}`}
+                >
+                  <Icon name="edit" />
+                </Link>
               </li>
             );
           })}

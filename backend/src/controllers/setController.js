@@ -77,3 +77,32 @@ export async function createSet(req, res) {
     throw err;
   }
 }
+
+// GET /api/sets/:setId  -> the set, for the update page
+export async function getSet(req, res) {
+  const set = await TypingSet.findById(req.params.setId);
+  if (!set) throw new HttpError(404, "Set not found");
+  res.json(set);
+}
+
+// PUT /api/sets/:setId  { title?, words: [[w, t], ...], sentences: [s, ...] }
+// Only title, words and sentences can change. The chain fields
+// (previousSet, nextSet, position) are never touched here.
+export async function setSet(req, res) {
+  const words = cleanWords(req.body.words ?? []);
+  const sentences = cleanSentences(req.body.sentences ?? []);
+  if (!words.length && !sentences.length) {
+    throw new HttpError(400, "A set needs at least one word or one sentence");
+  }
+  const title = String(req.body.title || "")
+    .trim()
+    .slice(0, 120);
+
+  const set = await TypingSet.findByIdAndUpdate(
+    req.params.setId,
+    { $set: { title, words, sentences } },
+    { new: true, runValidators: true },
+  );
+  if (!set) throw new HttpError(404, "Set not found");
+  res.json(set);
+}

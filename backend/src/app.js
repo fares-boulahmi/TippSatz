@@ -7,6 +7,7 @@ import { errorHandler, notFound } from "./middleware/error.js";
 import authRoutes from "./routes/authRoutes.js";
 import collectionRoutes from "./routes/collectionRoutes.js";
 import progressRoutes from "./routes/progressRoutes.js";
+import setRoutes from "./routes/setRoutes.js";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/collections", collectionRoutes);
 app.use("/api/progress", progressRoutes);
+app.use("/api/sets", setRoutes);
 
 app.use("/api", notFound);
 
