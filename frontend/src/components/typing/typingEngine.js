@@ -8,12 +8,34 @@
 //   keyCorrect / keyWrong            per-keystroke accuracy (corrections don't erase mistakes)
 // }
 
+// Anything that is not a letter, digit or whitespace (/ - ? . , ' ...) is typed automatically.
+const SKIP = /[^\p{L}\p{N}\s]/u;
+
+// number of auto-typed characters at the start of a word
+const lead = (target) => {
+  let i = 0;
+  while (i < target.length && SKIP.test(target[i])) i++;
+  return i;
+};
+
+// while the word typed so far is correct, append the following skippable characters
+const autoFill = (target, word) => {
+  let w = word;
+  while (
+    w.length < target.length &&
+    w === target.slice(0, w.length) &&
+    SKIP.test(target[w.length])
+  )
+    w += target[w.length];
+  return w;
+};
+
 const MAX_EXTRA = 10; // like Monkeytype: at most 10 extra letters per word
 
 export function initTyping(tokens) {
   return {
     targets: tokens.map((t) => t.target),
-    typed: tokens.map(() => ""),
+    typed: tokens.map((t) => autoFill(t.target, "")),
     current: 0,
     startedAt: null,
     finishedAt: null,
@@ -35,7 +57,7 @@ export function typingReducer(s, a) {
 
       const ok = word.length < target.length && target[word.length] === a.ch;
       const typed = s.typed.slice();
-      typed[s.current] = word + a.ch;
+      typed[s.current] = autoFill(target, word + a.ch);
 
       // last word typed perfectly -> test ends immediately (no space needed)
       const done =
@@ -54,7 +76,12 @@ export function typingReducer(s, a) {
       if (s.finishedAt) return s;
       const target = s.targets[s.current];
       const word = s.typed[s.current];
-      if (word.length === 0) return s; // space on an empty word does nothing
+      // empty word, or only the auto-typed prefix: space does nothing
+      if (
+        word.length === 0 ||
+        (word.length <= lead(target) && lead(target) < target.length)
+      )
+        return s;
 
       // targets such as "der Tisch" contain a real space: it is a normal character there
       if (word.length < target.length && target[word.length] === " ") {
@@ -72,19 +99,50 @@ export function typingReducer(s, a) {
         : { ...next, current: s.current + 1 };
     }
 
+    // case "backspace": {
+    //   if (s.finishedAt) return s;
+    //   const typed = s.typed.slice();
+    //   const word = typed[s.current];
+
+    //   if (word.length > 0) {
+    //     typed[s.current] = a.word ? "" : word.slice(0, -1);
+    //     return { ...s, typed };
+    //   }
+    //   // At the start of a word: step back, but only into a word that was wrong
+    //   const prev = s.current - 1;
+    //   if (prev >= 0 && typed[prev] !== s.targets[prev]) {
+    //     if (a.word) typed[prev] = "";
+    //     return { ...s, typed, current: prev };
+    //   }
+    //   return s;
+    // }
     case "backspace": {
       if (s.finishedAt) return s;
       const typed = s.typed.slice();
+      const target = s.targets[s.current];
       const word = typed[s.current];
+      const L = lead(target);
 
-      if (word.length > 0) {
-        typed[s.current] = a.word ? "" : word.slice(0, -1);
+      if (word.length > L) {
+        if (a.word) {
+          typed[s.current] = autoFill(target, "");
+        } else {
+          let w = word.slice(0, -1);
+          // also remove auto-typed characters that sit right before the deleted one
+          while (
+            w.length > L &&
+            SKIP.test(w[w.length - 1]) &&
+            w[w.length - 1] === target[w.length - 1]
+          )
+            w = w.slice(0, -1);
+          typed[s.current] = w;
+        }
         return { ...s, typed };
       }
       // At the start of a word: step back, but only into a word that was wrong
       const prev = s.current - 1;
       if (prev >= 0 && typed[prev] !== s.targets[prev]) {
-        if (a.word) typed[prev] = "";
+        if (a.word) typed[prev] = autoFill(s.targets[prev], "");
         return { ...s, typed, current: prev };
       }
       return s;

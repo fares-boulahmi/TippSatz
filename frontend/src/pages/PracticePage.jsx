@@ -18,6 +18,8 @@ export default function PracticePage() {
   const [next, setNext] = useState(null); // the following session (arrives after saving)
   const [saveError, setSaveError] = useState("");
   const [showTyped, setShowTyped] = useState(false); // hidden by default
+  const [noPunct, setNoPunct] = useState(false); // sentences: hide , . ! ?
+  const [lower, setLower] = useState(false); // sentences: all lowercase
   const payload = useRef(null);
   const { user } = useAuth();
   const id = useParams().id || null;
@@ -42,10 +44,28 @@ export default function PracticePage() {
     }
   }, [id]);
 
-  const tokens = useMemo(
-    () => (session && !session.completed ? toTokens(session) : []),
-    [session],
-  );
+  // const tokens = useMemo(
+  //   () => (session && !session.completed ? toTokens(session) : []),
+  //   [session],
+  // );
+
+  const tokens = useMemo(() => {
+    if (!session || session.completed) return [];
+    const all = toTokens(session);
+    if (session.mode !== "sentences") return all;
+    return all
+      .map((t) => {
+        let target = t.target;
+        if (noPunct)
+          target = target
+            .replace(/[,.!?]/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+        if (lower) target = target.toLowerCase();
+        return { ...t, target };
+      })
+      .filter((t) => t.target.length > 0);
+  }, [session, noPunct, lower]);
 
   // Save progress right when the session is finished (not when "Next" is clicked),
   // so closing the tab on the result screen never loses it.
@@ -289,7 +309,25 @@ export default function PracticePage() {
         value={index}
         max={total}
       />
-
+      {mode === "sentences" && !result && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={`btn btn-sm ${noPunct ? "btn-primary" : ""}`}
+            onClick={() => setNoPunct((v) => !v)}
+          >
+            <Icon name="block" /> No punctuation , . ! ?
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${lower ? "btn-primary" : ""}`}
+            onClick={() => setLower((v) => !v)}
+          >
+            <Icon name="text_fields" />{" "}
+            {lower ? "Original case" : "All lowercase"}
+          </button>
+        </div>
+      )}
       <section className="bg-white rounded-xl shadow-sm p-6 sm:p-10 min-h-[22rem]">
         {result ? (
           <ResultCard
@@ -303,7 +341,7 @@ export default function PracticePage() {
         ) : (
           // key = a fresh typing test for every new chunk
           <TypingTest
-            key={`${set.id}-${mode}-${index}`}
+            key={`${set.id}-${mode}-${index}-${noPunct}-${lower}`}
             tokens={tokens}
             onFinish={onFinish}
           />
