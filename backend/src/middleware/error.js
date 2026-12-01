@@ -1,3 +1,6 @@
+import ErrorLog from "../models/ErrorLog.js";
+import { routePattern } from "../utils/routePattern.js";
+
 export function notFound(req, res) {
   res
     .status(404)
@@ -17,7 +20,17 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: "Invalid id" });
 
   const status = err.status || 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) {
+    console.error(err);
+    ErrorLog.create({
+      message: err.message,
+      stack: String(err.stack || "").slice(0, 4000),
+      status,
+      method: req.method,
+      route: req.route ? routePattern(req) : req.originalUrl.split("?")[0],
+      user: req.user?._id ?? null,
+    }).catch(() => {});
+  }
   res.status(status).json({
     message: status >= 500 ? "Server error" : err.message,
     ...err.extra,

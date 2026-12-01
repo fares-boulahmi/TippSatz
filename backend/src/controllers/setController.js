@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Collection from "../models/Collection.js";
 import TypingSet from "../models/TypingSet.js";
 import { HttpError } from "../utils/HttpError.js";
+import { track } from "../utils/track.js";
 import { cleanSentences, cleanWords } from "../utils/validate.js";
 
 // POST /api/collections/:id/sets  { title?, words: [[w, t], ...], sentences: [s, ...] }
@@ -66,7 +67,12 @@ export async function createSet(req, res) {
         { firstSet: newId },
       );
     }
-
+    track("set_created", req.user._id, {
+      collectionId: before._id,
+      setId: newId,
+      words: words.length,
+      sentences: sentences.length,
+    });
     res.status(201).json(set);
   } catch (err) {
     // Undo step 1 so the collection never points at a set that doesn't exist

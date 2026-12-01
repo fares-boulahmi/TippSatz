@@ -2,6 +2,7 @@ import Collection from "../models/Collection.js";
 import Progress from "../models/Progress.js";
 import TypingSet from "../models/TypingSet.js";
 import { HttpError } from "../utils/HttpError.js";
+import { track } from "../utils/track.js";
 
 const summarize = (p) =>
   p && {
@@ -46,6 +47,10 @@ export async function createCollection(req, res) {
     description,
     createdBy: req.user._id,
   });
+  track("collection_created", req.user._id, {
+    collectionId: collection._id,
+    title,
+  });
   res.status(201).json(collection);
 }
 
@@ -53,8 +58,8 @@ export async function createCollection(req, res) {
 export async function getCollection(req, res) {
   const collection = await Collection.findById(req.params.id).lean();
   if (!collection) throw new HttpError(404, "Collection not found");
-  if (req.user.role !== "admin")
-    throw new HttpError(401, "Only Admin has access to this features");
+  if (req.user.role !== "admin" && req.user.role !== "owner")
+    throw new HttpError(401, "Only Admin or Owner has access to this features");
 
   const [sets, progress] = await Promise.all([
     TypingSet.find({ collectionId: collection._id })

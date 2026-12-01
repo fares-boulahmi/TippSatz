@@ -71,7 +71,7 @@ export default function HomePage() {
             Pick up where you left off, or build something new.
           </p>
         </div>
-        {user.role === "admin" && (
+        {(user.role === "admin" || user.role === "owner") && (
           <Link to="/collections/new" className="btn btn-primary">
             <Icon name="add_circle" /> New collection
           </Link>

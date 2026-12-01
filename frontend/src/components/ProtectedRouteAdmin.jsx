@@ -5,5 +5,9 @@ import Spinner from "./Spinner.jsx";
 export default function ProtectedRouteAdmin({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <Spinner />;
-  return user.role === "admin" ? children : <Navigate to="/landing" replace />;
+  return user.role === "admin" || user.role === "owner" ? (
+    children
+  ) : (
+    <Navigate to="/landing" replace />
+  );
 }

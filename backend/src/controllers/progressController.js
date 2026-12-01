@@ -5,6 +5,7 @@ import Progress from "../models/Progress.js";
 import TypingSet from "../models/TypingSet.js";
 import { HttpError } from "../utils/HttpError.js";
 import { buildSession, settle } from "../utils/progressEngine.js";
+import { track } from "../utils/track.js";
 
 const loadSet = (id) => TypingSet.findById(id).lean();
 
@@ -105,7 +106,23 @@ export async function completeSession(req, res) {
     { upsert: true },
   );
 
-  res.json(await resolveSession(progress, collection));
+  // res.json(await resolveSession(progress, collection));
+  const session = await resolveSession(progress, collection);
+
+  const meta = {
+    collectionId: collection._id,
+    mode,
+    wpm: num(req.body.wpm, 400),
+    accuracy: num(req.body.accuracy, 100),
+    wordCount: num(req.body.wordCount, 1000),
+  };
+  track("session_completed", req.user._id, meta);
+  if (session.completed)
+    track("collection_completed", req.user._id, {
+      collectionId: collection._id,
+    });
+
+  res.json(session);
 }
 
 // GET /api/progress/activity  -> roughly the last year, one row per active day

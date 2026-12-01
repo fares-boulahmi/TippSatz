@@ -261,7 +261,7 @@ export default function PracticePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Toaster position="top-right" />
-        {user.role === "admin" && (
+        {(user.role === "admin" || user.role === "owner") && (
           <div>
             <Link
               to={`/collections/${collectionId}`}

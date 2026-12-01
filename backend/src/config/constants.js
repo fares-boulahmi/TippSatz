@@ -13,3 +13,6 @@ export const LIMITS = {
   maxWordLength: 100,
   maxSentenceLength: 600,
 };
+
+// How long the owner-console logs are kept (MongoDB TTL indexes delete them automatically)
+export const RETENTION_DAYS = { requests: 30, errors: 60, events: 400 };

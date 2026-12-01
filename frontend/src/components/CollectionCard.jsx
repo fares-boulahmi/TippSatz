@@ -49,7 +49,7 @@ export default function CollectionCard({ collection: c }) {
         >
           {p ? "Continue" : "Start"}
         </Link>
-        {user.role === "admin" && (
+        {(user.role === "admin" || user.role === "owner") && (
           <Link to={`/collections/${c._id}`} className="btn btn-ghost btn-sm">
             Open
           </Link>

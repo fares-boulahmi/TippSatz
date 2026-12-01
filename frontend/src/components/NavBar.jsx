@@ -15,12 +15,21 @@ export default function Navbar() {
 
   // inside Navbar, before the return:
   const navLinks = [
-    ...(user?.role === "admin"
+    ...(user?.role === "admin" || user?.role === "owner"
       ? [
           {
             to: "/collections/new",
             icon: "add_circle",
             label: "New collection",
+          },
+        ]
+      : []),
+    ...(user?.role === "owner"
+      ? [
+          {
+            to: "/owner",
+            icon: "monitoring",
+            label: "Owner console",
           },
         ]
       : []),
