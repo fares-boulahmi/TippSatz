@@ -62,7 +62,7 @@ export default function PracticePage() {
             .replace(/\s+/g, " ")
             .trim();
         if (lower) target = target.toLowerCase();
-        return { ...t, target };
+        return { ...t, target, auto: false };
       })
       .filter((t) => t.target.length > 0);
   }, [session, noPunct, lower]);

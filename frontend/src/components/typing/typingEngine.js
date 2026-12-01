@@ -12,14 +12,15 @@
 const SKIP = /[^\p{L}\p{N}\s]/u;
 
 // number of auto-typed characters at the start of a word
-const lead = (target) => {
+const lead = (target, auto = true) => {
   let i = 0;
-  while (i < target.length && SKIP.test(target[i])) i++;
+  while (auto && i < target.length && SKIP.test(target[i])) i++;
   return i;
 };
 
 // while the word typed so far is correct, append the following skippable characters
-const autoFill = (target, word) => {
+const autoFill = (target, word, auto = true) => {
+  if (!auto) return word;
   let w = word;
   while (
     w.length < target.length &&
@@ -32,10 +33,13 @@ const autoFill = (target, word) => {
 
 const MAX_EXTRA = 10; // like Monkeytype: at most 10 extra letters per word
 
+// initTyping
 export function initTyping(tokens) {
+  const auto = tokens.every((t) => t.auto !== false);
   return {
+    auto,
     targets: tokens.map((t) => t.target),
-    typed: tokens.map((t) => autoFill(t.target, "")),
+    typed: tokens.map((t) => autoFill(t.target, "", auto)),
     current: 0,
     startedAt: null,
     finishedAt: null,
@@ -57,7 +61,7 @@ export function typingReducer(s, a) {
 
       const ok = word.length < target.length && target[word.length] === a.ch;
       const typed = s.typed.slice();
-      typed[s.current] = autoFill(target, word + a.ch);
+      typed[s.current] = autoFill(target, word + a.ch, s.auto);
 
       // last word typed perfectly -> test ends immediately (no space needed)
       const done =
@@ -79,7 +83,8 @@ export function typingReducer(s, a) {
       // empty word, or only the auto-typed prefix: space does nothing
       if (
         word.length === 0 ||
-        (word.length <= lead(target) && lead(target) < target.length)
+        (word.length <= lead(target, s.auto) &&
+          lead(target, s.auto) < target.length)
       )
         return s;
 
@@ -121,15 +126,15 @@ export function typingReducer(s, a) {
       const typed = s.typed.slice();
       const target = s.targets[s.current];
       const word = typed[s.current];
-      const L = lead(target);
+      const L = lead(target, s.auto);
 
       if (word.length > L) {
         if (a.word) {
-          typed[s.current] = autoFill(target, "");
+          typed[s.current] = autoFill(target, "", s.auto);
         } else {
           let w = word.slice(0, -1);
-          // also remove auto-typed characters that sit right before the deleted one
           while (
+            s.auto &&
             w.length > L &&
             SKIP.test(w[w.length - 1]) &&
             w[w.length - 1] === target[w.length - 1]
@@ -139,17 +144,13 @@ export function typingReducer(s, a) {
         }
         return { ...s, typed };
       }
-      // At the start of a word: step back, but only into a word that was wrong
       const prev = s.current - 1;
       if (prev >= 0 && typed[prev] !== s.targets[prev]) {
-        if (a.word) typed[prev] = autoFill(s.targets[prev], "");
+        if (a.word) typed[prev] = autoFill(s.targets[prev], "", s.auto);
         return { ...s, typed, current: prev };
       }
       return s;
     }
-
-    default:
-      return s;
   }
 }
 
