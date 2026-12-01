@@ -261,7 +261,7 @@ export default function PracticePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Toaster position="top-right" />
-        {(user.role === "admin" || user.role === "owner") && (
+        {user.role === "admin" || user.role === "owner" ? (
           <div>
             <Link
               to={`/collections/${collectionId}`}
@@ -273,11 +273,13 @@ export default function PracticePage() {
               {set.title || `Set ${set.position}`}
             </h1>
           </div>
+        ) : (
+          <h1 className="font-headline text-3xl mt-1">
+            <a className="text-primary underline">{collection.title} : </a>
+            {set.title || `Set ${set.position}`}
+          </h1>
         )}
-        <h1 className="font-headline text-3xl mt-1">
-          <a className="text-primary underline">{collection.title} :</a>
-          {set.title || `Set ${set.position}`}
-        </h1>
+
         <div className="flex items-center gap-2">
           <span className="badge badge-ghost">
             Set {set.position}/{collection.setsCount}
