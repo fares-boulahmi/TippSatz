@@ -87,7 +87,7 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.2ch;
+  column-gap: 1ch;
   row-gap: 4px;
   transition: transform 0.15s ease;
 }

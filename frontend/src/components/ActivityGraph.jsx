@@ -9,7 +9,8 @@ const LEVELS = [
   "bg-primary/75",
   "bg-primary",
 ];
-const level = (n) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
+const level = (n) =>
+  n === 0 ? 0 : n <= 250 ? 1 : n <= 750 ? 2 : n <= 1125 ? 3 : 4;
 
 function buildWeeks(activity) {
   const byDate = new Map(activity.map((a) => [a.date, a]));
@@ -68,7 +69,7 @@ export default function ActivityGraph({ activity }) {
                     <div
                       key={d.date}
                       title={`${d.sessions} session${d.sessions === 1 ? "" : "s"}, ${d.words} words — ${d.date}`}
-                      className={`w-3 h-3 rounded-[3px] ${LEVELS[level(d.sessions)]}`}
+                      className={`w-3 h-3 rounded-[3px] ${LEVELS[level(d.words)]}`}
                     />
                   ) : (
                     <div key={j} className="w-3 h-3" />
