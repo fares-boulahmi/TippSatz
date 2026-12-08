@@ -9,6 +9,8 @@ const LEVELS = [
   "bg-primary/75",
   "bg-primary",
 ];
+// depend on the number of words, not sessions, for the color level
+// 25 wpm = 250 words in 10 minutes, 750 words in 30 minutes, 1125 words in 45 minutes
 const level = (n) =>
   n === 0 ? 0 : n <= 250 ? 1 : n <= 750 ? 2 : n <= 1125 ? 3 : 4;
 
